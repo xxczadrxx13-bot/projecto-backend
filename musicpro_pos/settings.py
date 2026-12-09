@@ -1,9 +1,10 @@
 """
 Django settings for musicpro_pos project.
-Configurado para Evaluación 3: MySQL, Autenticación y Control de Acceso.
+Configurado para Evaluación 4: MySQL, Autenticación JWT, API REST (/api/v0/ y /api/v1/) y CORS.
 """
 
 from pathlib import Path
+from datetime import timedelta
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -26,11 +27,18 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     
+    # Librerías externas (API REST, JWT y CORS)
+    'rest_framework',
+    'rest_framework_simplejwt',
+    'corsheaders',
+    
+    # Aplicación principal
     'sucursal',
 ]
 
 
 MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',  # Debe ir primero para habilitar peticiones externas desde React
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',  
     'django.middleware.common.CommonMiddleware',
@@ -51,7 +59,7 @@ TEMPLATES = [
             'context_processors': [
                 'django.template.context_processors.debug',
                 'django.template.context_processors.request',
-                'django.contrib.auth.context_processors.auth',  # Permite verificar request.user en templates
+                'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
             ],
         },
@@ -122,3 +130,25 @@ LOGOUT_REDIRECT_URL = 'login'
 
 SESSION_COOKIE_AGE = 3600  
 SESSION_SAVE_EVERY_REQUEST = True
+
+
+# =========================================================
+# CONFIGURACIÓN DE API REST, SEGURIDAD JWT Y CORS
+# =========================================================
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ),
+    'DEFAULT_PERMISSION_CLASSES': (
+        'rest_framework.permissions.IsAuthenticated',
+    ),
+}
+
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(hours=2),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
+    'AUTH_HEADER_TYPES': ('Bearer',),
+}
+
+CORS_ALLOW_ALL_ORIGINS = True
